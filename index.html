@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>App Vendedores</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#06222e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vendedores">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  html,body{margin:0;height:100%;background:#06222e;color:#e6f4f9;font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+  .c{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;box-sizing:border-box;text-align:center}
+  .c img{width:88px;height:88px;border-radius:20px}
+  .c p{margin:0;max-width:320px;color:#8fb1bd}
+  .c button{border:0;border-radius:10px;padding:12px 18px;font:700 15px system-ui,Arial,sans-serif;background:#ff2e7e;color:#fff}
+</style>
+</head>
+<body>
+<div class="c"><img src="icon-192.png" alt=""><b>App Vendedores</b><p id="msg">Carregando…</p><button id="bt" hidden>Tentar de novo</button></div>
+<script>
+/* ===== App Vendedores instalável =====
+   Esta página só "carrega" o app: o app de verdade (Index.html) continua no Apps Script.
+   Com internet, ela baixa a versão mais nova e guarda no celular; sem internet, abre a guardada. */
+(function () {
+  var API = 'https://script.google.com/macros/s/AKfycbzbjpZEPhpiFpb2VdjiM5m0w0Yz-RQQOniXZeB2xDxX-10ZGH2WUsnuwVvgbWV7BOpmPQ/exec';
+  var CHAVE = 'appv_pagina';
+
+  if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
+
+  function api(fn, args) {
+    return fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ fn: fn, args: args || [] }),
+      redirect: 'follow'
+    }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (j) {
+      if (!j || !j.ok) throw new Error((j && j.erro) || 'Erro no servidor');
+      return j.v;
+    });
+  }
+  window.__appvApi = api;
+
+  /* substituto do google.script.run, usado pelo Index.html fora do Apps Script */
+  var PONTE = '<script>(function(){' +
+    'var API=' + JSON.stringify(API) + ';' +
+    'function chamar(fn,args){return fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn:fn,args:args}),redirect:"follow"})' +
+    '.then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})' +
+    '.then(function(j){if(!j||!j.ok)throw new Error((j&&j.erro)||"Erro no servidor");return j.v})}' +
+    'function run(){var st={},px=new Proxy(st,{get:function(t,p){' +
+    'if(p==="withSuccessHandler")return function(f){t.ok=f;return px};' +
+    'if(p==="withFailureHandler")return function(f){t.err=f;return px};' +
+    'if(p==="withUserObject")return function(o){t.ud=o;return px};' +
+    'if(typeof p!=="string")return undefined;' +
+    'return function(){var a=Array.prototype.slice.call(arguments);chamar(p,a).then(function(v){t.ok&&t.ok(v,t.ud)},function(e){' +
+    'if(e&&e.name==="TypeError")e=new Error("Failed to fetch");t.err&&t.err(e,t.ud)})}}});return px}' +
+    'window.google={script:{run:null,host:{close:function(){}},url:{getLocation:function(cb){cb({parameter:{},parameters:{},hash:""})}}}};' +
+    'Object.defineProperty(window.google.script,"run",{get:run});' +
+    'window.APPV_INSTALADO=true;' +
+    'if("serviceWorker" in navigator){try{navigator.serviceWorker.register("sw.js")}catch(e){}}' +
+    'setTimeout(function(){if(!navigator.onLine)return;chamar("__pagina",[]).then(function(h){try{if(h&&h!==localStorage.getItem("appv_pagina"))localStorage.setItem("appv_pagina",h)}catch(e){}},function(){})},5000);' +
+    '})();<\/script>';
+
+  var CABECA = '<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#06222e">' +
+    '<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">' +
+    '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">' +
+    '<meta name="apple-mobile-web-app-title" content="Vendedores">' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1">';
+
+  function montar(html) {
+    html = String(html)
+      .replace(/<base[^>]*>/i, '')                                   // os links abrem normalmente
+      .replace(' Não feche nem recarregue o app.', ' Pode fechar o app: o que foi lançado fica guardado.');
+    var i = html.search(/<head[^>]*>/i);
+    if (i >= 0) {
+      var fim = html.indexOf('>', i) + 1;
+      html = html.slice(0, fim) + CABECA + PONTE + html.slice(fim);
+    } else {
+      html = CABECA + PONTE + html;
+    }
+    return html;
+  }
+
+  function mostrar(html) {
+    document.open();
+    document.write(montar(html));
+    document.close();
+  }
+
+  function guardado() { try { return localStorage.getItem(CHAVE); } catch (e) { return null; } }
+  function guardar(h) { try { localStorage.setItem(CHAVE, h); } catch (e) {} }
+
+  var msg = document.getElementById('msg'), bt = document.getElementById('bt');
+  function baixarEMostrar() {
+    msg.textContent = 'Carregando…'; bt.hidden = true;
+    api('__pagina').then(function (h) { guardar(h); mostrar(h); }).catch(function () {
+      msg.textContent = 'Para a primeira vez, o app precisa de internet. Conecte e tente de novo.';
+      bt.hidden = false;
+    });
+  }
+  bt.onclick = baixarEMostrar;
+
+  var g = guardado();
+  if (g) {
+    // abre na hora com a versão guardada; com internet, o app busca a mais nova para a próxima vez
+    mostrar(g);
+  } else {
+    baixarEMostrar();
+  }
+})();
+</script>
+</body>
+</html>
