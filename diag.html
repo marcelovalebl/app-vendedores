@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teste do App</title>
+<style>body{font:16px/1.4 system-ui,Arial,sans-serif;margin:16px;background:#fff;color:#111}li{margin:8px 0}b{color:#06222e}.ok{color:#0a7d55}.er{color:#b91c1c}</style></head>
+<body><h3>Teste do App Vendedores</h3><p>Espere até aparecer "FIM" e mande um print desta tela.</p><ol id="l"><li>1. JavaScript: <span class="ok">funcionando</span></li></ol>
+<script>
+var API='https://script.google.com/macros/s/AKfycbzbjpZEPhpiFpb2VdjiM5m0w0Yz-RQQOniXZeB2xDxX-10ZGH2WUsnuwVvgbWV7BOpmPQ/exec';
+var l=document.getElementById('l'),n=1;
+function linha(t){var li=document.createElement('li');n++;li.innerHTML=n+'. '+t+': <span>testando…</span>';l.appendChild(li);return li.lastChild}
+function teste(nome,fn){var s=linha(nome),t0=Date.now();var ctl=new AbortController();var tm=setTimeout(function(){ctl.abort()},20000);
+ return fn(ctl.signal).then(function(r){clearTimeout(tm);s.className='ok';s.textContent='OK em '+((Date.now()-t0)/1000).toFixed(1)+'s '+(r||'')},
+ function(e){clearTimeout(tm);s.className='er';s.textContent='ERRO em '+((Date.now()-t0)/1000).toFixed(1)+'s: '+(e&&e.name)+' '+(e&&e.message)})}
+var ua=linha('Aparelho');ua.textContent=navigator.userAgent+' | online='+navigator.onLine;
+teste('Arquivo do GitHub',function(sg){return fetch('manifest.json?x='+Date.now(),{signal:sg}).then(function(r){return 'status '+r.status})})
+.then(function(){return teste('Planilha (POST)',function(sg){return fetch(API,{method:'POST',signal:sg,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'entrar',args:['0','x']})}).then(function(r){return r.text().then(function(t){return 'status '+r.status+' '+t.slice(0,40)})})})})
+.then(function(){return teste('Planilha (página)',function(sg){return fetch(API,{method:'POST',signal:sg,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'__pagina',args:[]})}).then(function(r){return r.text().then(function(t){return 'status '+r.status+' '+t.length+' letras'})})})})
+.then(function(){return teste('Planilha (GET simples)',function(sg){return fetch(API,{signal:sg,mode:'no-cors'}).then(function(r){return 'tipo '+r.type})})})
+.then(function(){var s=linha('Guardar no celular');try{localStorage.setItem('appv_teste','1');s.className='ok';s.textContent='OK'}catch(e){s.className='er';s.textContent='ERRO '+e.message}
+ var f=document.createElement('li');f.innerHTML='<b>FIM</b>';l.appendChild(f)});
+window.onerror=function(m){var s=linha('Erro de script');s.className='er';s.textContent=m};
+</script></body></html>
