@@ -21,7 +21,7 @@
 </style>
 </head>
 <body>
-<div class="c"><img src="icon-192.png" alt=""><b>App Vendedores</b><p id="msg">Carregando…</p><button id="bt" hidden>Tentar de novo</button></div>
+<div class="c"><img src="icon-192.png" alt=""><b>App Vendedores</b><p id="msg">Carregando…</p><button id="bt" hidden>Tentar de novo</button><small style="color:#4d6b77">v3</small></div>
 <script>
 /* ===== App Vendedores instalável =====
    Esta página só "carrega" o app: o app de verdade (Index.html) continua no Apps Script.
@@ -29,6 +29,17 @@
 (function () {
   var API = 'https://script.google.com/macros/s/AKfycbzbjpZEPhpiFpb2VdjiM5m0w0Yz-RQQOniXZeB2xDxX-10ZGH2WUsnuwVvgbWV7BOpmPQ/exec';
   var CHAVE = 'appv_pagina';
+
+  // ?reset=1 apaga o que ficou guardado e recomeça do zero
+  if (/[?&]reset=1/.test(location.search)) {
+    try { localStorage.removeItem(CHAVE); } catch (e) {}
+    var fim = function () { location.replace(location.pathname); };
+    Promise.all([
+      navigator.serviceWorker ? navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); }) : 0,
+      window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }) : 0
+    ]).then(fim, fim);
+    return;
+  }
 
   if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
 
@@ -108,6 +119,7 @@
   var msg = document.getElementById('msg'), bt = document.getElementById('bt');
   function baixarEMostrar() {
     msg.textContent = 'Carregando…'; bt.hidden = true;
+    setTimeout(function () { if (msg.textContent === 'Carregando…') msg.textContent = 'Conectando à planilha… (primeira abertura)'; }, 6000);
     api('__pagina').then(function (h) { guardar(h); mostrar(h); }).catch(function (e) {
       msg.innerHTML = 'Não consegui abrir o app (' + String((e && e.message) || e).replace(/[<>&]/g, '') + ').<br>Confira a internet e tente de novo, ou <a style="color:#ff2e7e" href="' + API + '">abra a versão web</a>.';
       bt.hidden = false;

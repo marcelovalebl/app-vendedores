@@ -10,6 +10,7 @@ function linha(t){var li=document.createElement('li');n++;li.innerHTML=n+'. '+t+
 function teste(nome,fn){var s=linha(nome),t0=Date.now();var ctl=new AbortController();var tm=setTimeout(function(){ctl.abort()},20000);
  return fn(ctl.signal).then(function(r){clearTimeout(tm);s.className='ok';s.textContent='OK em '+((Date.now()-t0)/1000).toFixed(1)+'s '+(r||'')},
  function(e){clearTimeout(tm);s.className='er';s.textContent='ERRO em '+((Date.now()-t0)/1000).toFixed(1)+'s: '+(e&&e.name)+' '+(e&&e.message)})}
+var swl=linha('Guardado no celular');(navigator.serviceWorker?navigator.serviceWorker.getRegistrations():Promise.resolve([])).then(function(rs){return (window.caches?caches.keys():Promise.resolve([])).then(function(ks){swl.textContent=rs.length+' service worker(s), caches: '+ks.join(', ')})});
 var ua=linha('Aparelho');ua.textContent=navigator.userAgent+' | online='+navigator.onLine;
 teste('Arquivo do GitHub',function(sg){return fetch('manifest.json?x='+Date.now(),{signal:sg}).then(function(r){return 'status '+r.status})})
 .then(function(){return teste('Planilha (POST)',function(sg){return fetch(API,{method:'POST',signal:sg,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'entrar',args:['0','x']})}).then(function(r){return r.text().then(function(t){return 'status '+r.status+' '+t.slice(0,40)})})})})
