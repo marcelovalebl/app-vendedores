@@ -21,13 +21,28 @@
 </style>
 </head>
 <body>
-<div class="c"><img src="icon-192.png" alt=""><b>App Vendedores</b><p id="msg">Carregando…</p><button id="bt" hidden>Tentar de novo</button><small style="color:#4d6b77">v5</small></div>
+<div class="c"><img src="icon-192.png" alt=""><b>App Vendedores</b><p id="msg">Carregando…</p><button id="bt" hidden>Tentar de novo</button><small style="color:#4d6b77">v6</small></div>
 <script>
 /* ===== App Vendedores instalável =====
    Esta página só "carrega" o app: o app de verdade (Index.html) continua no Apps Script.
    Com internet, ela baixa a versão mais nova e guarda no celular; sem internet, abre a guardada. */
 (function () {
-  var API = 'https://script.google.com/macros/s/AKfycbzbjpZEPhpiFpb2VdjiM5m0w0Yz-RQQOniXZeB2xDxX-10ZGH2WUsnuwVvgbWV7BOpmPQ/exec';
+  // cada empresa entra pelo seu link: ...github.io/app-vendedores/?app=CODIGO_DA_IMPLANTACAO
+  var PADRAO = 'https://script.google.com/macros/s/AKfycbzbjpZEPhpiFpb2VdjiM5m0w0Yz-RQQOniXZeB2xDxX-10ZGH2WUsnuwVvgbWV7BOpmPQ/exec';
+  var API = PADRAO;
+  try {
+    var mApp = location.search.match(/[?&]app=([A-Za-z0-9_-]{20,})/);
+    var antes = localStorage.getItem('appv_api') || PADRAO;
+    if (mApp) {
+      var novo = 'https://script.google.com/macros/s/' + mApp[1] + '/exec';
+      if (novo !== antes) {
+        for (var i = localStorage.length - 1; i >= 0; i--) { var k = localStorage.key(i); if (k && k.indexOf('appv_') === 0) localStorage.removeItem(k); }
+      }
+      localStorage.setItem('appv_api', novo);
+      antes = novo;
+    }
+    API = antes;
+  } catch (e) {}
   var CHAVE = 'appv_pagina';
 
   // ?reset=1 apaga o que ficou guardado e recomeça do zero
