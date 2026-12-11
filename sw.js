@@ -1,5 +1,5 @@
-/* App Vendedores — guarda o app no celular para abrir sem internet (v3) */
-var CACHE = 'appv-casca-v3';
+/* App Vendedores — guarda o app no celular para abrir sem internet (v4) */
+var CACHE = 'appv-casca-v4';
 var ARQUIVOS = ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 
 self.addEventListener('install', function (e) {

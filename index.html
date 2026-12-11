@@ -21,7 +21,7 @@
 </style>
 </head>
 <body>
-<div class="c"><img src="icon-192.png" alt=""><b>App Vendedores</b><p id="msg">Carregando…</p><button id="bt" hidden>Tentar de novo</button><small style="color:#4d6b77">v3</small></div>
+<div class="c"><img src="icon-192.png" alt=""><b>App Vendedores</b><p id="msg">Carregando…</p><button id="bt" hidden>Tentar de novo</button><small style="color:#4d6b77">v4</small></div>
 <script>
 /* ===== App Vendedores instalável =====
    Esta página só "carrega" o app: o app de verdade (Index.html) continua no Apps Script.
@@ -108,9 +108,10 @@
   }
 
   function mostrar(html) {
-    document.open();
-    document.write(montar(html));
-    document.close();
+    // espera a tela de carregamento terminar de montar, senão o app aparece embaixo dela
+    var f = function () { document.open(); document.write(montar(html)); document.close(); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(f, 0); });
+    else f();
   }
 
   function guardado() { try { return localStorage.getItem(CHAVE); } catch (e) { return null; } }
