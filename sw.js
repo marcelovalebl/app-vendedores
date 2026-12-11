@@ -1,9 +1,9 @@
-/* App Vendedores — guarda o app no celular para abrir sem internet (v5) */
-var CACHE = 'appv-casca-v5';
+/* App Vendedores — guarda o app no celular para abrir sem internet (v6) */
+var CACHE = 'appv-casca-v6';
 var ARQUIVOS = ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ARQUIVOS); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ARQUIVOS.map(function (u) { return new Request(u, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); }));
 });
 
 self.addEventListener('activate', function (e) {
@@ -27,7 +27,7 @@ self.addEventListener('fetch', function (e) {
     if (!ehInicio(url)) return; // outras páginas (ex.: teste) vão direto pela internet
     // tela inicial: tenta a internet por até 5 s; sem sinal, abre a guardada
     e.respondWith(caches.open(CACHE).then(function (c) {
-      var rede = fetch(req).then(function (r) { if (r && r.ok) c.put('index.html', r.clone()); return r; });
+      var rede = fetch(url.href, { cache: 'no-cache', credentials: 'same-origin' }).then(function (r) { if (r && r.ok) c.put('index.html', r.clone()); return r; });
       var espera = new Promise(function (ok) { setTimeout(ok, 5000); }).then(function () { return c.match('index.html'); });
       return Promise.race([rede.catch(function () { return c.match('index.html'); }), espera.then(function (g) { return g || rede; })]);
     }));
